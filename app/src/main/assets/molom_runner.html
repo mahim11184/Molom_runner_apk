@@ -459,11 +459,12 @@
         camera.position.set(0, 6.5, 11);
         camera.lookAt(0, 2, -10);
 
-        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        // Keep the internal render resolution modest for mobile GPUs.
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.1;
 
@@ -475,8 +476,8 @@
         const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.15);
         dirLight.position.set(22, 42, 24);
         dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 2048;
-        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
         dirLight.shadow.camera.near = 1;
         dirLight.shadow.camera.far = 130;
         const d = 28;

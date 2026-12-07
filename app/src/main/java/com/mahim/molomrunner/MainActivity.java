@@ -14,6 +14,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_FULLSCREEN |
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
@@ -24,18 +25,47 @@ public class MainActivity extends Activity {
         );
 
         gameView = new WebView(this);
+        gameView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         gameView.setBackgroundColor(0xFF1A1A2E);
+        gameView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        gameView.setVerticalScrollBarEnabled(false);
+        gameView.setHorizontalScrollBarEnabled(false);
+
         WebSettings settings = gameView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setLoadWithOverviewMode(true);
+        settings.setLoadWithOverviewMode(false);
         settings.setUseWideViewPort(true);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
         settings.setAllowFileAccess(true);
+        settings.setLoadsImagesAutomatically(true);
+
         gameView.setWebViewClient(new WebViewClient());
         gameView.setWebChromeClient(new WebChromeClient());
         setContentView(gameView);
         gameView.loadUrl("file:///android_asset/molom_runner.html");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (gameView != null) {
+            gameView.onResume();
+            gameView.resumeTimers();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (gameView != null) {
+            gameView.onPause();
+            gameView.pauseTimers();
+        }
+        super.onPause();
     }
 
     @Override
@@ -47,6 +77,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (gameView != null) {
+            gameView.stopLoading();
+            gameView.loadUrl("about:blank");
             gameView.destroy();
             gameView = null;
         }

@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
-import android.widget.ImageView;
+
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -29,14 +29,12 @@ public class MainActivity extends Activity {
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
         );
 
-        ImageView splash = new ImageView(this);
-        splash.setImageResource(R.drawable.splash_screen);
-        splash.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        View splash = new View(this);
         splash.setBackgroundColor(0xFF00152B);
         setContentView(splash);
 
-        // Show the supplied MAHIM STUDIOS artwork for exactly one second.
-        splashHandler.postDelayed(showGame, 1000);
+        // Restore the original plain dark-blue launch screen for two seconds.
+        splashHandler.postDelayed(showGame, 2000);
     }
 
     private void launchGame() {

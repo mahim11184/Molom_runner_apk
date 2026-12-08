@@ -2,7 +2,10 @@ package com.mahim.molomrunner;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
+import android.widget.ImageView;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -10,6 +13,8 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView gameView;
+    private final Handler splashHandler = new Handler(Looper.getMainLooper());
+    private final Runnable showGame = this::launchGame;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,6 +28,19 @@ public class MainActivity extends Activity {
             View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
         );
+
+        ImageView splash = new ImageView(this);
+        splash.setImageResource(R.drawable.splash_screen);
+        splash.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        splash.setBackgroundColor(0xFF00152B);
+        setContentView(splash);
+
+        // Show the supplied MAHIM STUDIOS artwork for exactly one second.
+        splashHandler.postDelayed(showGame, 1000);
+    }
+
+    private void launchGame() {
+        if (isFinishing() || isDestroyed()) return;
 
         gameView = new WebView(this);
         gameView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
@@ -76,6 +94,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        splashHandler.removeCallbacks(showGame);
         if (gameView != null) {
             gameView.stopLoading();
             gameView.loadUrl("about:blank");
